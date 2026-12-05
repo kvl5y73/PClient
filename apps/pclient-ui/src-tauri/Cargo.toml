@@ -9,7 +9,7 @@ description = "PClient unprivileged desktop UI"
 [workspace]
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+tauri-build = { version = "=2.7.6", features = [] }
 
 [dependencies]
 keyring = { version = "3.6.3", default-features = false, features = [
@@ -20,7 +20,7 @@ keyring = { version = "3.6.3", default-features = false, features = [
 pclient-core = { path = "../../../crates/pclient-core" }
 pclient-ipc = { path = "../../../crates/pclient-ipc" }
 serde = { version = "1.0", features = ["derive"] }
-tauri = { version = "2", features = [] }
+tauri = { version = "=2.12.7", features = [] }
 tokio = { version = "1.54", features = ["time"] }
 toml = "1.2"
 zeroize = "1.9"
