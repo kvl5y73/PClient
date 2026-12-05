@@ -12,7 +12,9 @@ ExecStart=/usr/sbin/pclientd --service --state-dir /var/lib/pclient --client-uid
 Restart=always
 RestartSec=2
 RuntimeDirectory=pclient
-RuntimeDirectoryMode=0700
+# Root-owned and non-listable; the owner-only socket inside is chowned to the
+# authorized desktop UID so that the client can traverse and connect.
+RuntimeDirectoryMode=0711
 StateDirectory=pclient
 StateDirectoryMode=0700
 UMask=0077

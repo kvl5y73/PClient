@@ -916,10 +916,10 @@ trait Firewall {
 
 ### 6.8 IPC and privilege separation
 
-- **Linux:** Unix domain socket at `/run/pclient/control.sock`, root-owned parent
-  directory mode `0700`, socket mode `0600` and owned by exactly one authorized desktop
-  UID; verify both ends with kernel peer credentials (`SO_PEERCRED`). The daemon does not
-  accept arbitrary commands; only typed requests.
+- **Linux:** Unix domain socket at `/run/pclient/control.sock`, root-owned, non-listable
+  parent directory mode `0711`, socket mode `0600` and owned by exactly one authorized
+  desktop UID; verify both ends with kernel peer credentials (`SO_PEERCRED`). The daemon
+  does not accept arbitrary commands; only typed requests.
 - **Windows:** named pipe `\\.\pipe\pclient-control` with a protected DACL for LocalSystem
   and one authorized desktop SID; verify the connecting peer SID. Do not expose a network
   TCP port or a same-user preview pipe as the service endpoint.
