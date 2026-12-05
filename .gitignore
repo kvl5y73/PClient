@@ -1,0 +1,12 @@
+/target
+**/*.rs.bk
+.DS_Store
+
+# Local configuration may contain proxy endpoints and env references.
+/pclient.toml
+
+# Desktop UI build output and per-crate target directories.
+/apps/pclient-ui/node_modules
+/apps/pclient-ui/dist
+/apps/pclient-ui/src-tauri/target
+/apps/pclient-ui/src-tauri/gen

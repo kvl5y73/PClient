@@ -1,0 +1,24 @@
+# Tor as a local SOCKS5 proxy.
+#
+# Start Tor first (the daemon listens on 127.0.0.1:9050; Tor Browser uses 9150):
+#   sudo apt install tor
+#   sudo systemctl enable --now tor
+#
+# Then:
+#   ./target/release/pclient --config pclient.tor.toml test example.com:443 --tls
+#
+# Tor carries TCP streams only. It is not a general VPN, it does not protect UDP,
+# and it is much slower than a normal proxy. See README.md for caveats.
+
+version = 1
+default_chain = "tor"
+
+[[chains]]
+id = "tor"
+name = "Tor local SOCKS5"
+
+[[chains.hops]]
+protocol = "socks5"
+host = "127.0.0.1"
+port = 9050
+timeout_ms = 60000

@@ -1,0 +1,59 @@
+# PClient configuration example.
+#
+# This file contains no passwords. `auth_ref` points at an environment variable or at an
+# OS keyring entry. The CLI resolves only `env:` references. The desktop app resolves
+# `keyring:` references in the user session and passes the credentials to the privileged
+# service over authenticated IPC.
+#
+# `env:` variables use the form `username:password`:
+#   export PCLIENT_HOP2_AUTH='alice:hunter2'
+#
+# The installed service requires `mode = "tun"`, `kill_switch = true` and
+# `allow_lan = false`. The CLI's diagnostic `test` command uses the chain only and never
+# creates a TUN device or installs a firewall.
+
+version = 1
+mode = "tun"
+auto_connect = false
+default_chain = "default"
+
+[protection]
+kill_switch = true
+allow_lan = false
+ipv6 = "tunnel"
+reconnect_initial_ms = 500
+reconnect_max_ms = 30000
+reconnect_jitter = true
+
+[dns]
+mode = "dot"
+server = "1.1.1.1:853"
+server_name = "one.one.one.one"
+bootstrap = ["1.1.1.1", "1.0.0.1"]
+
+[[chains]]
+id = "default"
+name = "Two-hop sample"
+
+[[chains.hops]]
+protocol = "socks5"
+host = "198.51.100.10"
+port = 1080
+
+[[chains.hops]]
+protocol = "https-connect"
+host = "proxy.example.net"
+port = 443
+auth_ref = "env:PCLIENT_HOP2_AUTH"
+tls_server_name = "proxy.example.net"
+timeout_ms = 15000
+
+[[chains]]
+id = "single"
+name = "Single HTTP CONNECT"
+
+[[chains.hops]]
+protocol = "http-connect"
+host = "198.51.100.20"
+port = 8080
+auth_ref = "env:PCLIENT_HOP1_AUTH"

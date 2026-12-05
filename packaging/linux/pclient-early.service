@@ -1,0 +1,28 @@
+[Unit]
+Description=PClient early boot kill-switch restore
+Documentation=file:///usr/share/doc/pclient/README.md
+DefaultDependencies=no
+After=local-fs.target systemd-remount-fs.service
+Before=network-pre.target shutdown.target
+Wants=network-pre.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/pclientd --restore --state-dir /var/lib/pclient
+StateDirectory=pclient
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW
+AmbientCapabilities=
+
+[Install]
+WantedBy=sysinit.target

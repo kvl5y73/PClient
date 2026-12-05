@@ -1,0 +1,19 @@
+# Local-only test configuration.
+#
+# Start scripts/local_test_proxy.py first, then:
+#   ./target/release/pclient --config pclient.local.toml test example.com:443
+#
+# This proxy has no privacy properties; it only proves the client works.
+
+version = 1
+default_chain = "local-test"
+
+[[chains]]
+id = "local-test"
+name = "Local SOCKS5 test proxy"
+
+[[chains.hops]]
+protocol = "socks5"
+host = "127.0.0.1"
+port = 1080
+timeout_ms = 10000

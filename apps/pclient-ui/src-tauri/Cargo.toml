@@ -1,0 +1,31 @@
+[package]
+name = "pclient-ui"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91"
+publish = false
+description = "PClient unprivileged desktop UI"
+
+[workspace]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+keyring = { version = "3.6.3", default-features = false, features = [
+    "apple-native",
+    "linux-native-sync-persistent",
+    "windows-native",
+] }
+pclient-core = { path = "../../../crates/pclient-core" }
+pclient-ipc = { path = "../../../crates/pclient-ipc" }
+serde = { version = "1.0", features = ["derive"] }
+tauri = { version = "2", features = [] }
+tokio = { version = "1.54", features = ["time"] }
+toml = "1.2"
+zeroize = "1.9"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

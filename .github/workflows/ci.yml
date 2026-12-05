@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Run tests
+        run: cargo test --locked --workspace
+      - name: Run Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Validate Linux packaging
+        if: runner.os == 'Linux'
+        run: |
+          bash -n scripts/install-linux.sh scripts/uninstall-linux.sh
+          tmp="$(mktemp -d)"
+          sed -e 's/@CLIENT_UID@/1000/g' -e 's#/usr/sbin/pclientd#/bin/true#' \
+            packaging/linux/pclient.service.in > "$tmp/pclient.service"
+          sed -e 's#/usr/sbin/pclientd#/bin/true#' \
+            packaging/linux/pclient-early.service > "$tmp/pclient-early.service"
+          systemd-analyze verify "$tmp/pclient.service" "$tmp/pclient-early.service"
+
+  ui:
+    name: Desktop UI (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/pclient-ui/package-lock.json
+      - name: Install Linux UI build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf
+      - name: Install npm dependencies
+        working-directory: apps/pclient-ui
+        run: npm ci
+      - name: Build frontend
+        working-directory: apps/pclient-ui
+        run: npm run build
+      - name: Check formatting
+        run: cargo fmt --manifest-path apps/pclient-ui/src-tauri/Cargo.toml -- --check
+      - name: Check Tauri backend
+        run: cargo check --locked --manifest-path apps/pclient-ui/src-tauri/Cargo.toml
+      - name: Run UI Clippy
+        run: cargo clippy --locked --manifest-path apps/pclient-ui/src-tauri/Cargo.toml --all-targets -- -D warnings
