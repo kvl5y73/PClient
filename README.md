@@ -34,6 +34,21 @@ Network Extension design.
   keyring storage for proxy credentials.
 - systemd and Windows service installers, plus explicit recovery commands.
 
+## Project schemas and important limitations
+
+For a visual explanation of the architecture, trust boundaries, protected traffic
+flow, fail-closed lifecycle, configuration model, and repository layout, see
+[`docs/SCHEMAS.md`](docs/SCHEMAS.md).
+
+Before using PClient, understand these limitations:
+
+- PClient does not provide proxy servers. You must configure endpoints you trust.
+- The current MVP supports TCP and DNS-over-TLS; UDP and QUIC are blocked.
+- PClient is not Tor, does not guarantee anonymity, and does not encrypt plain HTTP.
+- Linux protection has an isolated namespace regression test. Windows native leak
+  testing is still required before making a real privacy claim.
+- macOS is not supported.
+
 ## Workspace
 
 | Path | Purpose |
